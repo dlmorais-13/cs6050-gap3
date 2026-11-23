@@ -3,8 +3,13 @@ name = "gap-3"
 version = "0.1.0"
 edition = "2024"
 
+[[bench]]
+name = "bench"
+harness = false
+
 [dependencies]
 ascii-dag = "0.11.0"
+divan = "0.1.21"
 infinitable = "1.6.0"
 petgraph = "0.8.3"
 rand = "0.10.4"

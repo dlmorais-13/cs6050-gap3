@@ -32,39 +32,39 @@ pub fn yen(graph: &Graph) -> Graph {
     changed.insert(graph.node_indices().next().unwrap());
 
     while !changed.is_empty() {
-        let mut changed_this_run = HashSet::new();
-
+        let mut changed_first_iteration = HashSet::new();
         // Iterate over nodes in G+ in numerical order.
-        for node in g_plus.node_indices() {
-            if changed.contains(&node) || changed_this_run.contains(&node) {
+        for node in graph.node_indices() {
+            if changed.contains(&node) || changed_first_iteration.contains(&node) {
                 for edge in g_plus
-                    .edges_directed(node, Direction::Outgoing)
-                    .map(|e| e.id())
+                .edges_directed(node, Direction::Outgoing)
+                .map(|e| e.id())
                 {
                     if relax_edge(&g_plus, &edge, &mut dist_node, &mut prev_node) {
                         let (_, v) = g_plus.edge_endpoints(edge).unwrap();
-                        changed_this_run.insert(v);
+                        changed_first_iteration.insert(v);
                     }
                 }
             }
         }
-
+        
+        let mut changed_second_iteration = HashSet::new();
         // Iterate over nodes in G- in reverse numerical order.
-        for node in g_minus.node_indices().rev() {
-            if changed.contains(&node) || changed_this_run.contains(&node) {
+        for node in graph.node_indices().rev() {
+            if changed.contains(&node) || changed_second_iteration.contains(&node) {
                 for edge in g_minus
                     .edges_directed(node, Direction::Outgoing)
                     .map(|e| e.id())
                 {
                     if relax_edge(&g_minus, &edge, &mut dist_node, &mut prev_node) {
                         let (_, v) = g_minus.edge_endpoints(edge).unwrap();
-                        changed_this_run.insert(v);
+                        changed_second_iteration.insert(v);
                     }
                 }
             }
         }
 
-        changed = changed_this_run.clone();
+        changed = changed_first_iteration.union(&changed_second_iteration).cloned().collect();
     }
 
     // Remove the edges that are not part of the shortest path tree.
