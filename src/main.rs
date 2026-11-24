@@ -1,13 +1,20 @@
 use std::env;
 
 use ascii_dag::{BoxedNode, Direction, Graph as DagGraph, LayoutConfig, RenderOptions};
-use gap_3::{algorithms::{bellman_ford::bellman_ford, common::Graph, early_termination::bellman_ford_early_termination, random_yen::random_yen, yen::yen}, inputs::paper_input};
+use gap_3::{algorithms::{bellman_ford::bellman_ford, common::Graph, early_termination::bellman_ford_early_termination, random_yen::random_yen, yen::yen}, inputs::{generator::generate_input, paper_input}};
 use petgraph::visit::EdgeRef;
 
 fn main() {
-    println!("::::: Graph :::::");
-    let graph = paper_input::input();
-    print_graph(&graph);
+    let use_paper_input = false;
+
+    let graph = if use_paper_input {
+        println!("::::: Graph :::::");
+        let graph = paper_input::input();
+        print_graph(&graph);
+        graph
+    } else {
+        generate_input(10)
+    };
 
     let args: Vec<String> = env::args().collect();
     let algo = args[1].as_str();
@@ -20,8 +27,10 @@ fn main() {
         _ => panic!("Unknown implementation: {}.", algo)
     };
 
-    println!("::::: Shortest Path Tree :::::");
-    print_graph(&tree);
+    if use_paper_input {
+        println!("::::: Shortest Path Tree :::::");
+        print_graph(&tree);
+    }
 }
 
 /// Print graph to terminal using graph-easy.

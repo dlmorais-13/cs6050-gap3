@@ -14,17 +14,8 @@ pub fn yen(graph: &Graph) -> Graph {
     // Initialize control variables.
     let (mut dist_node, mut prev_node) = get_initialized_control_variables(&graph);
 
-    let mut g_plus = graph.clone();
-    g_plus.retain_edges(|g, edge| {
-        let (u, v) = g.edge_endpoints(edge).unwrap();
-        u < v
-    });
-
-    let mut g_minus = graph.clone();
-    g_minus.retain_edges(|g, edge| {
-        let (u, v) = g.edge_endpoints(edge).unwrap();
-        u > v
-    });
+    let g_plus = generate_g_plus_graph(graph);
+    let g_minus = generate_g_minus_graph(graph);
 
     let mut changed = HashSet::new();
 
@@ -69,4 +60,30 @@ pub fn yen(graph: &Graph) -> Graph {
 
     // Remove the edges that are not part of the shortest path tree.
     build_shortest_path_tree(&graph, &prev_node)
+}
+
+fn generate_g_plus_graph(graph: &Graph) -> Graph {
+    let mut g_plus = graph.clone();
+    g_plus.clear_edges();
+
+    for edge in graph.edge_references() {
+        if edge.source().index() < edge.target().index() {
+            g_plus.add_edge(edge.source(), edge.target(), edge.weight().clone());
+        }
+    }
+
+    g_plus
+}
+
+fn generate_g_minus_graph(graph: &Graph) -> Graph {
+    let mut g_minus = graph.clone();
+    g_minus.clear_edges();
+
+    for edge in graph.edge_references() {
+        if edge.source().index() > edge.target().index() {
+            g_minus.add_edge(edge.source(), edge.target(), edge.weight().clone());
+        }
+    }
+    
+    g_minus
 }

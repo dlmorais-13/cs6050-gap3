@@ -4,6 +4,14 @@ use rand::{RngExt, SeedableRng, rngs::StdRng};
 
 use crate::algorithms::common::Graph;
 
+pub fn generate_input(size: usize) -> Graph {
+    let mut rng = StdRng::seed_from_u64((size * 10) as u64);
+    let num_nodes = 2u64.pow((size + 2) as u32) as usize;
+    let edge_probability = 0.5;
+    let seed = rng.random_range(10000..=20000);
+    generate_random_graph(num_nodes, edge_probability, seed)
+}
+
 pub fn generate_random_graph(num_nodes: usize, edge_probability: f64, seed: u64) -> Graph {
     let mut rng = StdRng::seed_from_u64(seed);
 
