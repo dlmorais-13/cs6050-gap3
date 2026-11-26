@@ -27,39 +27,39 @@ pub fn random_yen(graph: &Graph) -> Graph {
     changed.insert(graph.node_indices().next().unwrap());
 
     while !changed.is_empty() {
-        let mut changed_first_iteration = HashSet::new();
+        let mut changed_in_iteration = HashSet::new();
+
         // Iterate over nodes in G+ in numerical order.
         for node in &shuffled_order {
-            if changed.contains(&node) || changed_first_iteration.contains(node) {
+            if changed.contains(&node) || changed_in_iteration.contains(node) {
                 for edge in g_plus
                     .edges_directed(*node, Direction::Outgoing)
                     .map(|e| e.id())
                 {
                     if relax_edge(&g_plus, &edge, &mut dist_node, &mut prev_node) {
                         let (_, v) = g_plus.edge_endpoints(edge).unwrap();
-                        changed_first_iteration.insert(v);
+                        changed_in_iteration.insert(v);
                     }
                 }
             }
         }
 
-        let mut changed_second_iteration = HashSet::new();
         // Iterate over nodes in G- in reverse numerical order.
         for node in shuffled_order.iter().rev() {
-            if changed.contains(&node) || changed_second_iteration.contains(node) {
+            if changed.contains(&node) || changed_in_iteration.contains(node) {
                 for edge in g_minus
                     .edges_directed(*node, Direction::Outgoing)
                     .map(|e| e.id())
                 {
                     if relax_edge(&g_minus, &edge, &mut dist_node, &mut prev_node) {
                         let (_, v) = g_minus.edge_endpoints(edge).unwrap();
-                        changed_second_iteration.insert(v);
+                        changed_in_iteration.insert(v);
                     }
                 }
             }
         }
 
-        changed = changed_first_iteration.union(&changed_second_iteration).cloned().collect();
+        changed = changed_in_iteration.clone();
     }
 
     // Remove the edges that are not part of the shortest path tree.

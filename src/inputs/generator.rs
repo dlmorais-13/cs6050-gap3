@@ -12,7 +12,7 @@ pub fn generate_input(size: usize) -> Graph {
     generate_random_graph(num_nodes, edge_probability, seed)
 }
 
-pub fn generate_random_graph(num_nodes: usize, edge_probability: f64, seed: u64) -> Graph {
+fn generate_random_graph(num_nodes: usize, edge_probability: f64, seed: u64) -> Graph {
     let mut rng = StdRng::seed_from_u64(seed);
 
     let mut g = Graph::new();
